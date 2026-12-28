@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطّاط العروض — إعداد وتطوير: أ. عبد عمار</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="app-en.webmanifest">
+<link rel="icon" href="assets/icon-32.png">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+<header>
+  <img src="assets/icon-80.png" alt="" width="40" height="40">
+  <div class="brand"><h1>خطّاط العروض</h1><p>إعداد وتطوير: أ. عبد عمار</p></div>
+  <a class="lang" href="index.html">العربية</a>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="lesson">الدرس</button>
+  <button role="tab" data-tab="math">المعادلات</button>
+  <button role="tab" data-tab="draw">الرسوم</button>
+  <button role="tab" data-tab="media">الوسائط</button>
+  <button role="tab" data-tab="tools">أدوات الصف</button>
+</nav>
+<button id="install" type="button" hidden>تثبيت التطبيق على الجهاز</button>
+<div id="status" role="status" aria-live="polite"></div>
+
+<main>
+<div class="panel" id="tab-lesson">
+  <section class="card">
+    <h2>١. الدرس</h2>
+    <div class="grid">
+      <label>الصف<select id="grade"></select></label>
+      <label>من المكتبة<select id="lesson"></select></label>
+    </div>
+    <label>عنوان الدرس<input id="title" placeholder="اكتب العنوان"></label>
+    <div id="note" class="note"></div>
+    <div class="grid">
+      <label>المعلم/ة<input id="teacher"></label>
+      <label>المدرسة<input id="school"></label>
+    </div>
+    <label>التاريخ<input id="date" placeholder="اختياري"></label>
+  </section>
+  <section class="card">
+    <h2>أي درس آخر غير الموجود في المكتبة</h2>
+    <p class="hint">اكتب العنوان والصف أعلاه، ثم: ١) انسخ الطلب. ٢) الصقه في أي مساعد ذكي. ٣) الصق رده هنا واعتمده. راجع المحتوى قبل التدريس.</p>
+    <div class="row"><button id="copyPrompt" class="primary">١. انسخ طلب الدرس</button></div>
+    <textarea id="promptBox" rows="5" readonly hidden aria-label="نص الطلب"></textarea>
+    <label>رد المساعد<textarea id="reply" rows="5" placeholder="الصق الرد هنا"></textarea></label>
+    <div class="row"><button id="useReply">٢. اعتمد المحتوى</button></div>
+  </section>
+  <section class="card">
+    <h2>٢. المحتوى</h2>
+    <details>
+      <summary>تعديل محتوى الدرس</summary>
+      <p class="hint">الأقسام بين [ ]. المعادلة في سطر يبدأ بـ «معادلة:». الإجابة بعد «::». الخيار الصحيح يبدأ بـ «*».</p>
+      <textarea id="content" rows="16" spellcheck="false"></textarea>
+      <div class="row"><button id="reloadLesson">استعادة محتوى المكتبة</button></div>
+    </details>
+  </section>
+  <section class="card">
+    <h2>٣. القالب</h2>
+    <div id="themes" class="themes"></div>
+    <label>التصميم<select id="design"></select></label>
+  </section>
+  <section class="card">
+    <h2>٤. البناء</h2>
+    <div class="row">
+      <button data-ppt id="build" class="primary">ابنِ العرض في PowerPoint</button>
+      <button id="download">تنزيل pptx</button>
+    </div>
+    <div class="row">
+      <button id="potx">تنزيل قالب potx</button>
+      <button data-ppt id="pdf">تصدير PDF</button>
+    </div>
+    <div id="outline" class="note"></div>
+  </section>
+  <section class="card">
+    <h2>قوالبي المحفوظة</h2>
+    <div class="row"><button id="saveTpl">حفظ الدرس الحالي</button><button id="exportTpl">تصدير نسخة احتياطية</button><label class="filebtn">استيراد<input type="file" id="importTpl" accept=".json,application/json"></label></div>
+    <ul id="tplList" class="list"></ul>
+  </section>
+</div>
+
+<div class="panel" id="tab-math" hidden>
+  <section class="card">
+    <h2>محرر المعادلات العربي</h2>
+    <div id="keys" class="keys"></div>
+    <label>المعادلة<textarea id="eq" rows="3">س = كسر(-ب ± جذر(ب^٢ - ٤أجـ)، ٢أ)</textarea></label>
+    <div id="eqPreview" class="preview"></div>
+    <div class="grid">
+      <label>اللون<input type="color" id="eqColor" value="#1b2430"></label>
+      <label>الحجم<select id="eqSize"><option value="0.6">صغير</option><option value="1" selected>متوسط</option><option value="1.6">كبير</option></select></label>
+    </div>
+    <div class="row">
+      <button data-ppt id="eqInsert" class="primary">إدراج في الشريحة الحالية</button>
+      <button data-ppt id="eqSlide">شريحة جديدة</button>
+      <button id="eqPng">تنزيل PNG</button>
+    </div>
+  </section>
+  <section class="card"><h2>قوانين الصف</h2><ul id="formulas" class="list"></ul></section>
+</div>
+
+<div class="panel" id="tab-draw" hidden>
+  <section class="card">
+    <h2>الرسوم الهندسية</h2>
+    <label>نوع الرسم<select id="shape"></select></label>
+    <div id="shapeFields"></div>
+    <div id="shapePreview" class="preview"></div>
+    <div class="row">
+      <button data-ppt id="shapeSlide" class="primary">إدراج (أشكال قابلة للتعديل)</button>
+      <button data-ppt id="shapePng">إدراج صورة في الشريحة الحالية</button>
+      <button id="shapeDown">تنزيل pptx</button>
+    </div>
+  </section>
+</div>
+
+<div class="panel" id="tab-media" hidden>
+  <section class="card">
+    <h2>صورة أو فيديو أو صوت</h2>
+    <label>اختر ملفًا (حتى ٣٠ ميغابايت)<input type="file" id="media" accept="image/png,image/jpeg,image/gif,video/mp4,audio/mpeg,audio/mp4,audio/wav,.m4a,.mp3,.wav"></label>
+    <div id="mediaPreview" class="preview"></div>
+    <div class="row">
+      <button data-ppt id="mediaCurrent">صورة في الشريحة الحالية</button>
+      <button data-ppt id="mediaSlide" class="primary">في شريحة جديدة</button>
+      <button id="mediaDown">تنزيل pptx</button>
+    </div>
+    <p class="hint">الفيديو والصوت يُدرجان في شريحة جديدة. إن لم يشتغل الملف بعد الإدراج فاستعمل: إدراج ← فيديو/صوت من PowerPoint.</p>
+  </section>
+</div>
+
+<div class="panel" id="tab-tools" hidden>
+  <p class="note">هذه اللوحة تختفي أثناء «عرض الشرائح». للعمل أثناء العرض أضف إضافة «أدوات الصف» على شريحة (manifest-tools.xml) أو افتح <a href="tools-en.html" target="_blank" rel="noopener">tools-en.html</a> في نافذة.</p>
+  <div id="tools"></div>
+</div>
+</main>
+
+<script src="lib/pptxgen.bundle.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/math.js"></script>
+<script src="js/diagrams.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/lessons-en.js"></script>
+<script src="js/deck.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/office.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="ContentApp">
+  <Id>123462a7-15f5-595b-8b94-f8d0b26a7710</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Abd Ammar</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Class tools — Slides Writer"/>
+  <Description DefaultValue="Timer, scores and student picker on the slide. By Abd Ammar"/>
+  <IconUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/"/>
+  <AppDomains><AppDomain>https://dawahi-al-quds.github.io</AppDomain></AppDomains>
+  <Hosts><Host Name="Presentation"/></Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/tools-en.html"/>
+    <RequestedWidth>420</RequestedWidth>
+    <RequestedHeight>600</RequestedHeight>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>

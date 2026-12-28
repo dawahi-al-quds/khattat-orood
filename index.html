@@ -12,7 +12,8 @@
 <body>
 <header>
   <img src="assets/icon-80.png" alt="" width="40" height="40">
-  <div><h1>خطّاط العروض</h1><p>إعداد وتطوير: أ. عبد عمار</p></div>
+  <div class="brand"><h1>خطّاط العروض</h1><p>إعداد وتطوير: أ. عبد عمار</p></div>
+  <a class="lang" href="en.html">English</a>
 </header>
 <nav role="tablist">
   <button role="tab" data-tab="lesson">الدرس</button>
@@ -21,6 +22,7 @@
   <button role="tab" data-tab="media">الوسائط</button>
   <button role="tab" data-tab="tools">أدوات الصف</button>
 </nav>
+<button id="install" type="button" hidden>تثبيت التطبيق على الجهاز</button>
 <div id="status" role="status" aria-live="polite"></div>
 
 <main>
@@ -40,6 +42,14 @@
     <label>التاريخ<input id="date" placeholder="اختياري"></label>
   </section>
   <section class="card">
+    <h2>أي درس آخر غير الموجود في المكتبة</h2>
+    <p class="hint">اكتب العنوان والصف أعلاه، ثم: ١) انسخ الطلب. ٢) الصقه في أي مساعد ذكي. ٣) الصق رده هنا واعتمده. راجع المحتوى قبل التدريس.</p>
+    <div class="row"><button id="copyPrompt" class="primary">١. انسخ طلب الدرس</button></div>
+    <textarea id="promptBox" rows="5" readonly hidden aria-label="نص الطلب"></textarea>
+    <label>رد المساعد<textarea id="reply" rows="5" placeholder="الصق الرد هنا"></textarea></label>
+    <div class="row"><button id="useReply">٢. اعتمد المحتوى</button></div>
+  </section>
+  <section class="card">
     <h2>٢. المحتوى</h2>
     <details>
       <summary>تعديل محتوى الدرس</summary>
@@ -56,12 +66,12 @@
   <section class="card">
     <h2>٤. البناء</h2>
     <div class="row">
-      <button id="build" class="primary">ابنِ العرض في PowerPoint</button>
+      <button data-ppt id="build" class="primary">ابنِ العرض في PowerPoint</button>
       <button id="download">تنزيل pptx</button>
     </div>
     <div class="row">
       <button id="potx">تنزيل قالب potx</button>
-      <button id="pdf">تصدير PDF</button>
+      <button data-ppt id="pdf">تصدير PDF</button>
     </div>
     <div id="outline" class="note"></div>
   </section>
@@ -83,8 +93,8 @@
       <label>الحجم<select id="eqSize"><option value="0.6">صغير</option><option value="1" selected>متوسط</option><option value="1.6">كبير</option></select></label>
     </div>
     <div class="row">
-      <button id="eqInsert" class="primary">إدراج في الشريحة الحالية</button>
-      <button id="eqSlide">شريحة جديدة</button>
+      <button data-ppt id="eqInsert" class="primary">إدراج في الشريحة الحالية</button>
+      <button data-ppt id="eqSlide">شريحة جديدة</button>
       <button id="eqPng">تنزيل PNG</button>
     </div>
   </section>
@@ -98,8 +108,8 @@
     <div id="shapeFields"></div>
     <div id="shapePreview" class="preview"></div>
     <div class="row">
-      <button id="shapeSlide" class="primary">إدراج (أشكال قابلة للتعديل)</button>
-      <button id="shapePng">إدراج صورة في الشريحة الحالية</button>
+      <button data-ppt id="shapeSlide" class="primary">إدراج (أشكال قابلة للتعديل)</button>
+      <button data-ppt id="shapePng">إدراج صورة في الشريحة الحالية</button>
       <button id="shapeDown">تنزيل pptx</button>
     </div>
   </section>
@@ -111,8 +121,8 @@
     <label>اختر ملفًا (حتى ٣٠ ميغابايت)<input type="file" id="media" accept="image/png,image/jpeg,image/gif,video/mp4,audio/mpeg,audio/mp4,audio/wav,.m4a,.mp3,.wav"></label>
     <div id="mediaPreview" class="preview"></div>
     <div class="row">
-      <button id="mediaCurrent">صورة في الشريحة الحالية</button>
-      <button id="mediaSlide" class="primary">في شريحة جديدة</button>
+      <button data-ppt id="mediaCurrent">صورة في الشريحة الحالية</button>
+      <button data-ppt id="mediaSlide" class="primary">في شريحة جديدة</button>
       <button id="mediaDown">تنزيل pptx</button>
     </div>
     <p class="hint">الفيديو والصوت يُدرجان في شريحة جديدة. إن لم يشتغل الملف بعد الإدراج فاستعمل: إدراج ← فيديو/صوت من PowerPoint.</p>
@@ -126,9 +136,11 @@
 </main>
 
 <script src="lib/pptxgen.bundle.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/math.js"></script>
 <script src="js/diagrams.js"></script>
 <script src="js/lessons.js"></script>
+<script src="js/lessons-en.js"></script>
 <script src="js/deck.js"></script>
 <script src="js/tools.js"></script>
 <script src="js/office.js"></script>

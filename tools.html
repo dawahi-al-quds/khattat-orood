@@ -9,8 +9,10 @@
 </head>
 <body>
 <main><div id="tools"></div><p class="hint">خطّاط العروض — إعداد وتطوير: أ. عبد عمار</p></main>
+<script src="js/i18n.js"></script>
 <script src="js/tools.js"></script>
 <script>
+  KI18n.page(document);
   KTools.mount(document.getElementById('tools'));
   if (window.Office && Office.onReady) Office.onReady(function () {});
 </script>

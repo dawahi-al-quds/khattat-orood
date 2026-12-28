@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class tools — Slides Writer — by Abd Ammar</title>
+<link rel="stylesheet" href="css/app.css">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+<main><div id="tools"></div><p class="hint">Slides Writer — by Abd Ammar</p></main>
+<script src="js/i18n.js"></script>
+<script src="js/tools.js"></script>
+<script>
+  KI18n.page(document);
+  KTools.mount(document.getElementById('tools'));
+  if (window.Office && Office.onReady) Office.onReady(function () {});
+</script>
+</body>
+</html>
