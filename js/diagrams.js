@@ -3,7 +3,9 @@
 (function (root) {
   'use strict';
   const W = 600, H = 420;
+  const { EN, T } = root.KI18n;
   const toAr = s => root.KMath.toAr(s).replace(/-/g, '−');
+  const yes = v => /^(نعم|yes)$/i.test(String(v).trim());
   const num = v => Number(root.KMath.toEn(String(v).trim()).replace(/−/g, '-'));
   const list = v => String(v).split(/[،,]/).map(num);
   const fmt = v => toAr(Math.round(v * 100) / 100);
@@ -27,11 +29,11 @@
       fields: [['a', 'القاعدة ب جـ', '٦'], ['b', 'الضلع أ جـ', '٥'], ['c', 'الضلع أ ب', '٤']],
       build(p, color) {
         const a = num(p.a), b = num(p.b), c = num(p.c);
-        need([a, b, c].every(v => v > 0 && v < 1e6), 'أدخل أطوالًا موجبة');
-        need(a + b > c && a + c > b && b + c > a, 'هذه الأطوال لا تكوّن مثلثًا (متباينة المثلث)');
+        need([a, b, c].every(v => v > 0 && v < 1e6), T('أدخل أطوالًا موجبة'));
+        need(a + b > c && a + c > b && b + c > a, T('هذه الأطوال لا تكوّن مثلثًا (متباينة المثلث)'));
         /* ب على اليمين وجـ على اليسار */
         const d = (c * c + a * a - b * b) / (2 * a), h = Math.sqrt(Math.max(c * c - d * d, 0));
-        const raw = [[a - d, -h], [a, 0], [0, 0]]; /* أ، ب، جـ */
+        const raw = (EN ? [[d, -h], [0, 0], [a, 0]] : [[a - d, -h], [a, 0], [0, 0]]); /* أ، ب، جـ — الإنجليزية: B على اليسار */
         const xs = raw.map(q => q[0]), ys = raw.map(q => q[1]);
         const k = Math.min(440 / (Math.max(...xs) - Math.min(...xs)), 290 / (h || 1));
         const ox = W / 2 - k * (Math.max(...xs) + Math.min(...xs)) / 2, oy = H / 2 - k * (Math.max(...ys) + Math.min(...ys)) / 2;
@@ -41,24 +43,24 @@
         const mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
         return [
           poly([A, B, C], { closed: true, fill: color + '22', stroke: color, w: 3 }),
-          text(...away(A, 24), 'أ'), text(...away(B, 26), 'ب'), text(...away(C, 26), 'جـ'),
+          text(...away(A, 24), EN ? 'A' : 'أ'), text(...away(B, 26), EN ? 'B' : 'ب'), text(...away(C, 26), EN ? 'C' : 'جـ'),
           text(...away(mid(B, C), 26), fmt(a)), text(...away(mid(A, C), 26), fmt(b)), text(...away(mid(A, B), 26), fmt(c))
         ];
       }
     },
     circle: {
       title: 'دائرة',
-      fields: [['r', 'نصف القطر', '٧'], ['unit', 'الوحدة', 'سم'], ['d', 'رسم القطر (نعم/لا)', 'لا']],
+      fields: [['r', 'نصف القطر', '٧'], ['unit', 'الوحدة', EN ? 'cm' : 'سم'], ['d', 'رسم القطر (نعم/لا)', EN ? 'no' : 'لا']],
       build(p, color) {
-        const r = num(p.r); need(r > 0, 'أدخل نصف قطر موجبًا');
+        const r = num(p.r); need(r > 0, T('أدخل نصف قطر موجبًا'));
         const R = 170, cx = W / 2, cy = H / 2, u = p.unit || '';
-        const dia = String(p.d).trim() === 'نعم';
+        const dia = yes(p.d);
         return [
           ellipse(cx, cy, R, R, { stroke: color, fill: color + '18', w: 3 }),
           ellipse(cx, cy, 5, 5, { fill: '#1b2430' }),
-          text(cx, cy + 24, 'م'),
+          text(cx, cy + 24, EN ? 'O' : 'م'),
           dia ? line(cx - R, cy, cx + R, cy, { color, w: 3 }) : line(cx, cy, cx + R * Math.cos(Math.PI / 5), cy - R * Math.sin(Math.PI / 5), { color, w: 3 }),
-          dia ? text(cx, cy - 24, 'ق = ' + fmt(2 * r) + ' ' + u) : text(cx + 40, cy - 80, 'نق = ' + fmt(r) + ' ' + u)
+          dia ? text(cx, cy - 24, (EN ? 'd = ' : 'ق = ') + fmt(2 * r) + ' ' + u) : text(cx + 40, cy - 80, (EN ? 'r = ' : 'نق = ') + fmt(r) + ' ' + u)
         ];
       }
     },
@@ -66,7 +68,7 @@
       title: 'زاوية',
       fields: [['deg', 'قياس الزاوية (١–٣٥٩)', '٦٠']],
       build(p, color) {
-        const g = num(p.deg); need(g > 0 && g < 360, 'القياس بين ١ و٣٥٩');
+        const g = num(p.deg); need(g > 0 && g < 360, T('القياس بين ١ و٣٥٩'));
         const V = [W / 2, g > 180 ? H / 2 : H * 0.72], L = 170;
         const E = [V[0] + L * Math.cos(g * Math.PI / 180), V[1] - L * Math.sin(g * Math.PI / 180)];
         const half = g * Math.PI / 360;
@@ -75,9 +77,9 @@
         else out.push(poly(arcPts(V[0], V[1], 50, 0, g), { stroke: color, w: 3 }));
         out.push(ellipse(V[0], V[1], 5, 5, { fill: '#1b2430' }));
         out.push(text(V[0] + 90 * Math.cos(half), V[1] - 90 * Math.sin(half), toAr(g) + '°', { color }));
-        out.push(text(V[0] - 16, V[1] + 24, 'ب'), text(V[0] + L + 4, V[1] + 24, 'أ'), text(E[0], E[1] - 24, 'جـ'));
-        const kind = g < 90 ? 'حادة' : g === 90 ? 'قائمة' : g < 180 ? 'منفرجة' : g === 180 ? 'مستقيمة' : 'منعكسة';
-        out.push(text(W / 2, H - 22, 'زاوية ' + kind));
+        out.push(text(V[0] - 16, V[1] + 24, EN ? 'B' : 'ب'), text(V[0] + L + 4, V[1] + 24, EN ? 'A' : 'أ'), text(E[0], E[1] - 24, EN ? 'C' : 'جـ'));
+        const kind = T(g < 90 ? 'حادة' : g === 90 ? 'قائمة' : g < 180 ? 'منفرجة' : g === 180 ? 'مستقيمة' : 'منعكسة');
+        out.push(text(W / 2, H - 22, EN ? kind : 'زاوية ' + kind));
         return out;
       }
     },
@@ -86,7 +88,7 @@
       fields: [['from', 'من', '-٥'], ['to', 'إلى', '٥'], ['marks', 'نقاط مميزة (بفواصل)', '-٣، ٢']],
       build(p, color) {
         const a = num(p.from), b = num(p.to);
-        need(Number.isInteger(a) && Number.isInteger(b) && b > a && b - a <= 30, 'أدخل عددين صحيحين، والفرق بينهما من ١ إلى ٣٠');
+        need(Number.isInteger(a) && Number.isInteger(b) && b > a && b - a <= 30, T('أدخل عددين صحيحين، والفرق بينهما من ١ إلى ٣٠'));
         const x = v => 40 + (v - a) / (b - a) * 520, y = H / 2;
         const out = [line(15, y, 585, y, { w: 3, arrow: true, arrowStart: true })];
         for (let v = a; v <= b; v++) {
@@ -94,7 +96,7 @@
           if (b - a <= 16 || v % 2 === 0) out.push(text(x(v), y + 36, fmt(v), { size: 20 }));
         }
         String(p.marks || '').trim() && list(p.marks).forEach(m => {
-          need(m >= a && m <= b, 'النقاط المميزة يجب أن تقع ضمن المجال');
+          need(m >= a && m <= b, T('النقاط المميزة يجب أن تقع ضمن المجال'));
           out.push(ellipse(x(m), y, 9, 9, { fill: color, stroke: color }), text(x(m), y - 34, fmt(m), { color }));
         });
         return out;
@@ -102,22 +104,22 @@
     },
     plane: {
       title: 'المستوى الإحداثي',
-      fields: [['range', 'مدى المحاور', '٦'], ['points', 'نقاط: س،ص ؛ س،ص', '٢،٣ ؛ -٤،١'], ['join', 'وصل النقاط (نعم/لا)', 'لا'], ['dir', 'اتجاه س الموجب (يمين/يسار)', 'يمين']],
+      fields: [['range', 'مدى المحاور', '٦'], ['points', 'نقاط: س،ص ؛ س،ص', '٢،٣ ؛ -٤،١'], ['join', 'وصل النقاط (نعم/لا)', EN ? 'no' : 'لا'], ['dir', 'اتجاه س الموجب (يمين/يسار)', EN ? 'right' : 'يمين']],
       build(p, color) {
         const g = grid(p);
         const pts = String(p.points || '').split(/[؛;]/).filter(s => s.trim()).map(s => {
           const v = list(s);
-          need(v.length === 2 && v.every(n => Math.abs(n) <= g.r), 'اكتب كل نقطة هكذا: س،ص ضمن مدى المحاور');
+          need(v.length === 2 && v.every(n => Math.abs(n) <= g.r), T('اكتب كل نقطة هكذا: س،ص ضمن مدى المحاور'));
           return v;
         });
-        if (String(p.join).trim() === 'نعم' && pts.length > 1) g.out.push(poly(pts.map(([s, t]) => [g.x(s), g.y(t)]), { stroke: color, w: 3, closed: pts.length > 2 }));
-        pts.forEach(([s, t]) => g.out.push(ellipse(g.x(s), g.y(t), 6, 6, { fill: color, stroke: color }), text(g.x(s), g.y(t) - 20, '(' + fmt(s) + '، ' + fmt(t) + ')', { size: 18, color })));
+        if (yes(p.join) && pts.length > 1) g.out.push(poly(pts.map(([s, t]) => [g.x(s), g.y(t)]), { stroke: color, w: 3, closed: pts.length > 2 }));
+        pts.forEach(([s, t]) => g.out.push(ellipse(g.x(s), g.y(t), 6, 6, { fill: color, stroke: color }), text(g.x(s), g.y(t) - 20, '(' + fmt(s) + (EN ? ', ' : '، ') + fmt(t) + ')', { size: 18, color })));
         return g.out;
       }
     },
     func: {
       title: 'رسم اقتران',
-      fields: [['expr', 'ق(س) =', 'س^٢ - ٤'], ['range', 'مدى المحاور', '٦'], ['dir', 'اتجاه س الموجب (يمين/يسار)', 'يمين']],
+      fields: [['expr', 'ق(س) =', EN ? 'x^2 - 4' : 'س^٢ - ٤'], ['range', 'مدى المحاور', '٦'], ['dir', 'اتجاه س الموجب (يمين/يسار)', EN ? 'right' : 'يمين']],
       build(p, color) {
         const g = grid(p), f = compile(p.expr);
         let seg = [];
@@ -129,16 +131,16 @@
           else flush();
         }
         flush();
-        need(any, 'لا يظهر الاقتران ضمن هذا المدى');
-        g.out.push(text(W / 2, H - 12, 'ق(س) = ' + toAr(p.expr), { size: 18, color }));
+        need(any, T('لا يظهر الاقتران ضمن هذا المدى'));
+        g.out.push(text(W / 2, H - 12, (EN ? 'f(x) = ' : 'ق(س) = ') + toAr(p.expr), { size: 18, color }));
         return g.out;
       }
     }
   };
 
   function grid(p) {
-    const r = num(p.range); need(r >= 2 && r <= 50, 'مدى المحاور من ٢ إلى ٥٠');
-    const flip = String(p.dir).trim() === 'يسار' ? -1 : 1;
+    const r = num(p.range); need(r >= 2 && r <= 50, T('مدى المحاور من ٢ إلى ٥٠'));
+    const flip = /^(يسار|left)$/i.test(String(p.dir).trim()) ? -1 : 1;
     const k = 190 / r, cx = W / 2, cy = 202;
     const x = s => cx + flip * k * s, y = t => cy - k * t;
     const out = [], step = r <= 10 ? 1 : Math.ceil(r / 8);
@@ -149,14 +151,15 @@
     out.push(
       line(x(-r - 0.5), cy, x(r + 0.5), cy, { w: 2.5, arrow: true }),
       line(cx, y(-r - 0.3), cx, y(r + 0.3), { w: 2.5, arrow: true }),
-      text(x(r + 0.5) + flip * 18, cy, 'س'), text(cx + flip * 18, y(r), 'ص'), text(cx - flip * 12, cy + 15, 'م', { size: 14 })
+      text(x(r + 0.5) + flip * 18, cy, EN ? 'x' : 'س'), text(cx + flip * 18, y(r), EN ? 'y' : 'ص'), text(cx - flip * 12, cy + 15, EN ? 'O' : 'م', { size: 14 })
     );
     return { out, r, x, y };
   }
 
   /* مقيّم تعابير آمن (دون eval) */
   function compile(src) {
-    let s = root.KMath.toEn(String(src)).replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+    let s = root.KMath.toEn(String(src)).replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '')
+      .replace(/sin/gi, 'جا').replace(/cos/gi, 'جتا').replace(/tan/gi, 'ظا').replace(/sqrt/gi, 'جذر').replace(/abs/gi, 'مطلق').replace(/pi/gi, 'π').replace(/x/gi, 'س').replace(/e/g, 'هـ');
     const toks = s.match(/\d+(\.\d+)?|جتا|جا|ظا|جذر|مطلق|هـ|π|س|[-+*/^()]|./g) || [];
     const F = { 'جا': Math.sin, 'جتا': Math.cos, 'ظا': Math.tan, 'جذر': Math.sqrt, 'مطلق': Math.abs };
     let i = 0;
@@ -178,18 +181,18 @@
       if (t === 'π') return () => Math.PI;
       if (t === 'هـ') return () => Math.E;
       if (t !== undefined && /^\d/.test(t)) { const v = Number(t); return () => v; }
-      if (t === '(') { const a = expr(); need(toks[i++] === ')', 'ينقص قوس في الاقتران'); return a; }
-      if (F[t]) { need(toks[i] === '(', 'اكتب قوسًا بعد ' + t); const a = atom(); return x => F[t](a(x)); }
-      throw new Error('تعذر فهم الاقتران. مثال: س^٢ - ٤');
+      if (t === '(') { const a = expr(); need(toks[i++] === ')', T('ينقص قوس في الاقتران')); return a; }
+      if (F[t]) { need(toks[i] === '(', T('اكتب قوسًا بعد') + ' ' + t); const a = atom(); return x => F[t](a(x)); }
+      throw new Error(T('تعذر فهم الاقتران. مثال: س^٢ - ٤'));
     };
     const f = expr();
-    need(i === toks.length, 'تعذر فهم الاقتران. مثال: ٢س + ١');
+    need(i === toks.length, T('تعذر فهم الاقتران. مثال: ٢س + ١'));
     return f;
   }
 
   function build(type, params, color) {
     const d = TYPES[type];
-    need(d, 'نوع رسم غير معروف');
+    need(d, T('نوع رسم غير معروف'));
     const p = {};
     d.fields.forEach(([k, , def]) => { p[k] = params && params[k] !== undefined ? params[k] : def; });
     return d.build(p, color || '#1f6f8b');
@@ -208,7 +211,7 @@
       }
       if (p.t === 'ellipse') return `<ellipse cx="${p.cx}" cy="${p.cy}" rx="${p.rx}" ry="${p.ry}" stroke="${p.stroke}" stroke-width="${p.w}" ${paint(p.fill)}/>`;
       if (p.t === 'poly') return `<path d="M${p.pts.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L')}${p.closed ? 'Z' : ''}" stroke="${p.stroke}" stroke-width="${p.w}" ${paint(p.fill)}/>`;
-      return `<text x="${p.x}" y="${p.y}" font-size="${p.size}" fill="${p.color}" text-anchor="middle" dominant-baseline="middle" direction="rtl" font-family="KOAmiri, serif">${sup(p.s)}</text>`;
+      return `<text x="${p.x}" y="${p.y}" font-size="${p.size}" fill="${p.color}" text-anchor="middle" dominant-baseline="middle" direction="${EN ? 'ltr' : 'rtl'}" font-family="KOAmiri, serif">${sup(p.s)}</text>`;
     }).join('') + '</svg>';
   }
 
