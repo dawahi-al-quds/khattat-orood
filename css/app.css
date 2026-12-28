@@ -2,29 +2,35 @@
 @font-face{font-family:KOAmiri;src:url(../fonts/amiri-bold.woff2) format("woff2");font-weight:700}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#eef2f8;color:#10213f;font-size:14px}
+body{margin:0;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;background:#eef2f8;color:#10213f;font-size:14px}
 header{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#0d3b66;color:#fff}
 header h1{margin:0;font:700 22px KOAmiri,serif}
 header p{margin:0;font-size:12px;opacity:.85}
-nav{display:flex;flex-wrap:wrap;position:sticky;top:0;background:#fff;border-bottom:1px solid #c5d2e3;z-index:2}
-nav button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 4px}
-nav button[aria-selected=true]{border-bottom-color:#c9a86a;font-weight:700}
+/* التبويبات مثل #rt في خطّاط الرياضيات تمامًا */
+nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:2;background:#fff;border:0;border-radius:14px;box-shadow:0 2px 10px #0d3b6624;padding:8px;margin:8px}
+nav button{flex:1;background:#eef2f8;border:0;border-radius:10px;box-shadow:none;min-height:42px;font-weight:700;color:#0d3b66;padding:0 14px}
+nav button:hover{background:#e3eefb}
+nav button[aria-selected=true]{background:#0d3b66;color:#fff}
 main{padding:8px;max-width:640px;margin:auto}
-.card{background:#fff;border:1px solid #d5dfeb;border-radius:10px;padding:10px;margin-bottom:8px}
+/* البطاقات مثل .prow في خطّاط الرياضيات تمامًا */
+.card{background:#fff;border:1px solid #d5dfeb;border-radius:14px;padding:8px;margin-bottom:8px;box-shadow:0 2px 8px #0d3b6614}
 h2{font-size:15px;margin:0 0 8px;color:#0d3b66}
 label{display:block;margin:6px 0;font-size:12px;color:#56657a}
-input,select,textarea{display:block;width:100%;margin-top:3px;padding:7px;font:inherit;color:#10213f;border:1px solid #aab4c3;border-radius:6px;background:#fff;direction:rtl}
-input[type=color]{height:36px;padding:2px}
-textarea{resize:vertical;line-height:1.7}
+input,select,textarea{display:block;width:100%;margin-top:3px;padding:2px 10px;min-height:40px;font:inherit;font-size:1rem;color:#10213f;border:1px solid #c5d2e3;border-radius:10px;background:#f7f9fc;direction:rtl}
+input[type=color]{height:40px;padding:2px}
+textarea{resize:vertical;line-height:1.7;padding:6px 10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .row>button,.filebtn{flex:1}
-button,.filebtn{font:inherit;padding:7px 10px;border:1px solid #aab4c3;border-radius:6px;background:#f7f9fc;color:#10213f;cursor:pointer;text-align:center}
-button:hover,.filebtn:hover{background:#eaf1fb}
-button.primary{background:#0d3b66;border-color:#0d3b66;color:#fff;font-weight:700}
-.filebtn{margin:0;font-size:14px}
-.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
-:focus-visible,.filebtn:focus-within{outline:2px solid #c9a86a;outline-offset:1px}
+/* الأزرار مثل أزرار خطّاط الرياضيات: حواف ١٠ وظل سفلي وضغط ينزلها */
+button,.filebtn{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;font-weight:700;font-size:.95rem;min-height:40px;padding:2px 10px;border:1px solid #8994a6;border-radius:10px;background:linear-gradient(#fff,#e2e7ee);box-shadow:0 3px 0 #8792a5;color:#10213f;cursor:pointer;text-align:center}
+button:hover,.filebtn:hover{background:#e3eefb;border-color:#0d3b66}
+button:active,.filebtn:active{transform:translateY(2px);box-shadow:0 1px 0 #8792a5}
+button.primary{background:linear-gradient(#16528c,#0d3b66);border-color:#08294a;color:#fff}
+button.primary:hover{background:linear-gradient(#16528c,#0d3b66);filter:brightness(1.12)}
+.filebtn{margin:0;display:flex;align-items:center;justify-content:center}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+:focus-visible,.filebtn:focus-within{outline:3px solid #1e5fbf;outline-offset:1px}
 body.busy{cursor:progress}
 #status{padding:0 12px}
 #status:not(:empty){padding:7px 12px;background:#fdf3dc}
@@ -38,9 +44,10 @@ body.busy{cursor:progress}
 .list{list-style:none;margin:6px 0 0;padding:0}
 .list li{display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #eee}
 .list span{flex:1}
-.keys{display:flex;flex-wrap:wrap;gap:3px;max-height:150px;overflow:auto}
-.keys button{min-width:34px;padding:4px 7px}
-.preview{margin:8px 0;padding:8px;min-height:60px;background:#fff;border:1px dashed #aab4c3;border-radius:8px;text-align:center;overflow:auto}
+.keys{display:flex;flex-wrap:wrap;gap:8px;max-height:150px;overflow:auto;padding:2px}
+/* مفاتيح المعادلات مثل .pk في خطّاط الرياضيات */
+.keys button{min-width:46px;min-height:44px;padding:2px 10px;font-family:KOAmiri,Amiri,serif;font-weight:400;font-size:1.3rem;background:#eaf1fb;color:#10213f}
+.preview{margin:8px 0;padding:8px;min-height:60px;background:#fff;border:2px solid #d5dfeb;border-radius:14px;text-align:center;overflow:auto}
 .preview img,.preview video,.preview svg{max-width:100%;height:auto;max-height:300px}
 .clock{font-size:54px;font-weight:700;text-align:center;direction:ltr;color:#0d3b66}
 .clock.done{color:#b42318}
@@ -50,6 +57,6 @@ body.busy{cursor:progress}
 .picked{font-size:26px;font-weight:700;text-align:center;padding:10px;color:#0d3b66}
 body.web [data-ppt]{display:none}
 .brand{flex:1}
-.lang{color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 9px;text-decoration:none;font-size:12px}
+.lang{color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:10px;padding:3px 9px;text-decoration:none;font-size:12px}
 #install{display:block;margin:8px auto;background:#c9a86a;border-color:#c9a86a;color:#fff;font-weight:700}
 html[dir=ltr] input,html[dir=ltr] select,html[dir=ltr] textarea{direction:ltr}
