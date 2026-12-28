@@ -48,3 +48,8 @@ body.busy{cursor:progress}
 .team input{margin:0;flex:1;min-width:0}
 .team b{min-width:34px;text-align:center;font-size:20px}
 .picked{font-size:26px;font-weight:700;text-align:center;padding:10px;color:#4a5d23}
+body.web [data-ppt]{display:none}
+.brand{flex:1}
+.lang{color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 9px;text-decoration:none;font-size:12px}
+#install{display:block;margin:8px auto;background:#c08a1e;border-color:#c08a1e;color:#fff;font-weight:700}
+html[dir=ltr] input,html[dir=ltr] select,html[dir=ltr] textarea{direction:ltr}
