@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+  <Id>3f411d58-e74f-56ac-9b44-27997a3092fa</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>أ. عبد عمار</ProviderName>
+  <DefaultLocale>ar-SA</DefaultLocale>
+  <DisplayName DefaultValue="خطّاط العروض — أ. عبد عمار"/>
+  <Description DefaultValue="يبني عروض دروس الرياضيات بالعربية. إعداد وتطوير: أ. عبد عمار"/>
+  <IconUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/"/>
+  <AppDomains><AppDomain>https://dawahi-al-quds.github.io</AppDomain></AppDomains>
+  <Hosts><Host Name="Presentation"/></Hosts>
+  <DefaultSettings><SourceLocation DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/index.html"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="KhattatTab">
+              <Group id="KhattatGroup">
+                <Label resid="LGroup"/>
+                <Icon><bt:Image size="16" resid="I16"/><bt:Image size="32" resid="I32"/><bt:Image size="80" resid="I80"/></Icon>
+              <Control xsi:type="Button" id="BtnLesson">
+                <Label resid="LLesson"/>
+                <Supertip><Title resid="LLesson"/><Description resid="DLesson"/></Supertip>
+                <Icon><bt:Image size="16" resid="I16"/><bt:Image size="32" resid="I32"/><bt:Image size="80" resid="I80"/></Icon>
+                <Action xsi:type="ShowTaskpane"><TaskpaneId>KhattatPane</TaskpaneId><SourceLocation resid="ULesson"/></Action>
+              </Control>
+              <Control xsi:type="Button" id="BtnMath">
+                <Label resid="LMath"/>
+                <Supertip><Title resid="LMath"/><Description resid="DMath"/></Supertip>
+                <Icon><bt:Image size="16" resid="I16"/><bt:Image size="32" resid="I32"/><bt:Image size="80" resid="I80"/></Icon>
+                <Action xsi:type="ShowTaskpane"><TaskpaneId>KhattatPane</TaskpaneId><SourceLocation resid="UMath"/></Action>
+              </Control>
+              <Control xsi:type="Button" id="BtnDraw">
+                <Label resid="LDraw"/>
+                <Supertip><Title resid="LDraw"/><Description resid="DDraw"/></Supertip>
+                <Icon><bt:Image size="16" resid="I16"/><bt:Image size="32" resid="I32"/><bt:Image size="80" resid="I80"/></Icon>
+                <Action xsi:type="ShowTaskpane"><TaskpaneId>KhattatPane</TaskpaneId><SourceLocation resid="UDraw"/></Action>
+              </Control>
+              <Control xsi:type="Button" id="BtnMedia">
+                <Label resid="LMedia"/>
+                <Supertip><Title resid="LMedia"/><Description resid="DMedia"/></Supertip>
+                <Icon><bt:Image size="16" resid="I16"/><bt:Image size="32" resid="I32"/><bt:Image size="80" resid="I80"/></Icon>
+                <Action xsi:type="ShowTaskpane"><TaskpaneId>KhattatPane</TaskpaneId><SourceLocation resid="UMedia"/></Action>
+              </Control>
+              <Control xsi:type="Button" id="BtnTools">
+                <Label resid="LTools"/>
+                <Supertip><Title resid="LTools"/><Description resid="DTools"/></Supertip>
+                <Icon><bt:Image size="16" resid="I16"/><bt:Image size="32" resid="I32"/><bt:Image size="80" resid="I80"/></Icon>
+                <Action xsi:type="ShowTaskpane"><TaskpaneId>KhattatPane</TaskpaneId><SourceLocation resid="UTools"/></Action>
+              </Control>
+              </Group>
+              <Label resid="LTab"/>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images><bt:Image id="I16" DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-16.png"/><bt:Image id="I32" DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-32.png"/><bt:Image id="I80" DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-80.png"/></bt:Images>
+      <bt:Urls><bt:Url id="ULesson" DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/index.html?tab=lesson"/><bt:Url id="UMath" DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/index.html?tab=math"/><bt:Url id="UDraw" DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/index.html?tab=draw"/><bt:Url id="UMedia" DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/index.html?tab=media"/><bt:Url id="UTools" DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/index.html?tab=tools"/></bt:Urls>
+      <bt:ShortStrings><bt:String id="LTab" DefaultValue="خطّاط العروض"/><bt:String id="LGroup" DefaultValue="أ. عبد عمار"/><bt:String id="LLesson" DefaultValue="بناء العرض"/><bt:String id="LMath" DefaultValue="المعادلات"/><bt:String id="LDraw" DefaultValue="الرسوم"/><bt:String id="LMedia" DefaultValue="الوسائط"/><bt:String id="LTools" DefaultValue="أدوات الصف"/></bt:ShortStrings>
+      <bt:LongStrings><bt:String id="DLesson" DefaultValue="ابنِ عرض الدرس كاملًا"/><bt:String id="DMath" DefaultValue="محرر المعادلات العربي"/><bt:String id="DDraw" DefaultValue="رسوم هندسية قابلة للتعديل"/><bt:String id="DMedia" DefaultValue="صورة أو فيديو أو صوت"/><bt:String id="DTools" DefaultValue="مؤقت ونقاط واختيار طالب"/></bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

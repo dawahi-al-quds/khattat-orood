@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="ContentApp">
+  <Id>b7d818a4-37e1-53fb-bf22-636e8c559cd8</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>أ. عبد عمار</ProviderName>
+  <DefaultLocale>ar-SA</DefaultLocale>
+  <DisplayName DefaultValue="أدوات الصف — خطّاط العروض"/>
+  <Description DefaultValue="مؤقت ونقاط واختيار طالب على الشريحة أثناء العرض. إعداد: أ. عبد عمار"/>
+  <IconUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/"/>
+  <AppDomains><AppDomain>https://dawahi-al-quds.github.io</AppDomain></AppDomains>
+  <Hosts><Host Name="Presentation"/></Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://dawahi-al-quds.github.io/khattat-orood/tools.html"/>
+    <RequestedWidth>420</RequestedWidth>
+    <RequestedHeight>600</RequestedHeight>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>
