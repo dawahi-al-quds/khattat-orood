@@ -60,3 +60,16 @@ body.web [data-ppt]{display:none}
 .lang{color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:10px;padding:3px 9px;text-decoration:none;font-size:12px}
 #install{display:block;margin:8px auto;background:#c9a86a;border-color:#c9a86a;color:#fff;font-weight:700}
 html[dir=ltr] input,html[dir=ltr] select,html[dir=ltr] textarea{direction:ltr}
+/* الحصة الحية: نفس أزرار خطّاط الرياضيات، أشرطة نتيجة كحلية وذهبية */
+.liveVote{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.liveVote button{min-height:52px;font-size:1.05rem;text-align:right}
+.liveCount{display:inline-block;min-width:30px;padding:1px 7px;border-radius:10px;background:#0d3b66;color:#fff;text-align:center}
+.liveBar{position:relative;margin:6px 0;padding:8px 10px;border:1px solid #d5dfeb;border-radius:10px;background:#f7f9fc;overflow:hidden}
+.liveBar i{position:absolute;top:0;right:0;bottom:0;background:#c9a86a55;transition:width .3s}
+.liveBar span,.liveBar b{position:relative}
+.liveBar b{float:left;color:#0d3b66}
+.liveBar.ok{border-color:#1e7a46;background:#e1f2e5}
+.liveGroups{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.liveGroup{background:#fff;border:1px solid #d5dfeb;border-radius:14px;padding:8px;box-shadow:0 2px 8px #0d3b6614}
+.liveGroup h3{margin:0 0 4px;font-size:14px;color:#0d3b66}
+.liveGroup p{margin:0;line-height:1.8}
