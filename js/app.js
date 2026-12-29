@@ -1,12 +1,12 @@
 /* واجهة اللوحة الجانبية */
 (function () {
   'use strict';
-  const { KMath, KDiagrams, KLessons, KDeck, KTools, KOffice, KI18n } = window;
+  const { KMath, KDiagrams, KLessons, KDeck, KTools, KOffice, KI18n, KMotion } = window;
   const { EN, T } = window.KI18n;
   const $ = id => document.getElementById(id);
   const store = KTools.store, toAr = KMath.toAr;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const state = { theme: store.get('theme', 'olive'), media: null, busy: false };
+  const state = { motion: store.get('motion', 'flow'), theme: store.get('theme', 'olive'), media: null, busy: false };
 
   function status(msg, type) {
     const el = $('status');
@@ -44,7 +44,7 @@
   /* ---------- الدرس ---------- */
   const info = () => ({
     grade: Number($('grade').value), title: $('title').value.trim(), teacher: $('teacher').value.trim(),
-    school: $('school').value.trim(), date: $('date').value.trim(), theme: state.theme, design: $('design').value
+    school: $('school').value.trim(), date: $('date').value.trim(), theme: state.theme, design: $('design').value, motion: state.motion
   });
 
   function fillLessons() {
@@ -118,6 +118,12 @@ ${KLessons.skeleton(i.title)}`;
     $('themes').innerHTML = Object.entries(KDeck.THEMES).map(([k, t]) =>
       `<button type="button" data-theme="${k}" aria-pressed="${k === state.theme}" style="--a:#${t.main};--b:#${t.accent};--c:#${t.bg}"><i></i>${t.name}</button>`).join('');
   }
+  function drawMotions() {
+    $('motions').innerHTML = Object.entries(KMotion.MOTIONS).map(([k, m]) => {
+      const t = KDeck.THEMES[m.theme || state.theme];
+      return `<button type="button" data-motion="${k}" aria-pressed="${k === state.motion}" style="--a:#${t.main};--b:#${t.accent};--c:#${t.bg}"><span class="mini m-${k}"><i class="bar"></i><i class="t"></i><i class="l1"></i><i class="l2"></i><i class="d d1"></i><i class="d d2"></i></span><b>${esc(m.label)}</b></button>`;
+    }).join('');
+  }
   function drawTemplates() {
     const list = store.get('templates', []);
     $('tplList').innerHTML = list.length ? list.map((t, i) =>
@@ -128,38 +134,71 @@ ${KLessons.skeleton(i.title)}`;
     $('grade').value = t.grade; fillLessons();
     $('lesson').value = ''; $('title').value = t.title; $('content').value = t.content;
     if (KDeck.THEMES[t.theme]) state.theme = t.theme;
+    if (KMotion.MOTIONS[t.motion]) { state.motion = t.motion; drawMotions(); }
     if (KDeck.DESIGNS[t.design]) $('design').value = t.design;
     $('note').textContent = T('فُتح قالب محفوظ.');
     drawThemes(); fillFormulas();
   }
 
   /* ---------- المعادلات ---------- */
-  const KEYS = [
-    ['كسر', 'كسر(□، □)'], ['جذر', 'جذر(□)'], ['جذر ن', 'جذر(□، ٣)'], ['أس', '^(□)'], ['دليل', '_(□)'], ['مجموع', 'مجموع(ر=١، ن، □)'],
-    ['تكامل', 'تكامل(□ دس)'], ['تكامل محدود', 'تكامل(٠، ١، □ دس)'], ['نها', 'نها(س، ٠، □)'], ['مشتقة', "ق'(س)"], ['دص/دس', 'كسر(دص، دس)'],
-    ['مطلق', 'مطلق(□)'], ['متجه', 'متجه(□)'], ['قطعة', 'قطعة(أب)'], ['( )', '(□)'], ['{ }', '{□}'], ['[ ]', '[□]'],
-    ...'س ص ع ن جـ هـ + - × ÷ = ≠ ≈ ± < > ≤ ≥ π ∞ ° ٪ ∈ ∉ ⊂ ∪ ∩ φ ∆ ∠ ⊥ → ⇒'.split(' ').map(s => [s, s]),
-    ['∥', '∥'], ['جا', 'جا '], ['جتا', 'جتا '], ['ظا', 'ظا '], ['لو', 'لو_(□) '], ...'٠١٢٣٤٥٦٧٨٩'.split('').map(s => [s, s])
+  /* لوحات المفاتيح: [وجه المفتاح (معادلة تُرسم)، النص المُدرج] */
+  const chars = str => str.split(' ').map(c => [c, c]);
+  const PADS_AR = [
+    ['أساسيات', 'كسر(أ، ب)', [['كسر(أ، ب)', 'كسر(□، □)'], ['جذر(س)', 'جذر(□)'], ['جذر(س، ٣)', 'جذر(□، ٣)'], ['س^٢', '^(٢)'], ['س^ن', '^(□)'], ['س_١', '_(□)'], ['مطلق(س)', 'مطلق(□)'], ['(س)', '(□)'], ['[س]', '[□]'], ['{س}', '{□}']]],
+    ['عمليات', '±', chars('+ − × ÷ = ≠ ≈ ± < > ≤ ≥ ٪ °')],
+    ['تفاضل وتكامل', 'تكامل(دس)', [['تكامل(دس)', 'تكامل(□ دس)'], ['تكامل(٠، ١، دس)', 'تكامل(□، □، □ دس)'], ['مجموع(ر=١، ن، ر)', 'مجموع(ر=١، ن، □)'], ['نها(س، ٠، ق)', 'نها(س، □، □)'], ["ق'(س)", "ق'(س)"], ['كسر(دص، دس)', 'كسر(دص، دس)'], ['∞', '∞'], ['→', '→'], ['⇒', '⇒']]],
+    ['مجموعات', '∈', chars('∈ ∉ ⊂ ⊆ ∪ ∩ φ')],
+    ['هندسة ومثلثات', '∠', [['متجه(أب)', 'متجه(□)'], ['قطعة(أب)', 'قطعة(□)'], ['∠', '∠'], ['∆', '∆'], ['⊥', '⊥'], ['∥', '∥'], ['π', 'π'], ['جا', 'جا '], ['جتا', 'جتا '], ['ظا', 'ظا '], ['لو', 'لو_(□) ']]],
+    ['حروف', 'س ص', chars('س ص ع ل م ن ر ك أ ب جـ د هـ ق')],
+    ['أرقام', '١٢٣', chars('٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ، ٫')]
   ];
-  const KEYS_EN = [
-    ['frac', 'frac(□, □)'], ['√', 'sqrt(□)'], ['ⁿ√', 'sqrt(□, 3)'], ['power', '^(□)'], ['index', '_(□)'], ['∑', 'sum(k=1, n, □)'],
-    ['∫', 'int(□ dx)'], ['∫ a→b', 'int(0, 1, □ dx)'], ['lim', 'lim(x, 0, □)'], ["f'", "f'(x)"], ['dy/dx', 'frac(dy, dx)'],
-    ['|x|', 'abs(□)'], ['vector', 'vec(□)'], ['segment', 'seg(AB)'], ['( )', '(□)'], ['{ }', '{□}'], ['[ ]', '[□]'],
-    ...'x y z n a b c θ + - × ÷ = ≠ ≈ ± < > ≤ ≥ π ∞ ° % ∈ ∉ ⊂ ∪ ∩ φ ∆ ∠ ⊥ → ⇒ ∥'.split(' ').map(s => [s, s]),
-    ['sin', 'sin '], ['cos', 'cos '], ['tan', 'tan '], ['log', 'log_(□) '], ...'0123456789'.split('').map(s => [s, s])
+  const PADS_EN = [
+    ['Basics', 'frac(a, b)', [['frac(a, b)', 'frac(□, □)'], ['sqrt(x)', 'sqrt(□)'], ['sqrt(x, 3)', 'sqrt(□, 3)'], ['x^2', '^(2)'], ['x^n', '^(□)'], ['x_1', '_(□)'], ['abs(x)', 'abs(□)'], ['(x)', '(□)'], ['[x]', '[□]'], ['{x}', '{□}']]],
+    ['Operators', '±', chars('+ − × ÷ = ≠ ≈ ± < > ≤ ≥ % °')],
+    ['Calculus', 'int(dx)', [['int(dx)', 'int(□ dx)'], ['int(0, 1, dx)', 'int(□, □, □ dx)'], ['sum(k=1, n, k)', 'sum(k=1, n, □)'], ['lim(x, 0, f)', 'lim(x, □, □)'], ["f'(x)", "f'(x)"], ['frac(dy, dx)', 'frac(dy, dx)'], ['∞', '∞'], ['→', '→'], ['⇒', '⇒']]],
+    ['Sets', '∈', chars('∈ ∉ ⊂ ⊆ ∪ ∩ φ')],
+    ['Geometry & trig', '∠', [['vec(AB)', 'vec(□)'], ['seg(AB)', 'seg(□)'], ['∠', '∠'], ['∆', '∆'], ['⊥', '⊥'], ['∥', '∥'], ['π', 'π'], ['θ', 'θ'], ['sin', 'sin '], ['cos', 'cos '], ['tan', 'tan '], ['log', 'log_(□) ']]],
+    ['Letters', 'x y', chars('x y z a b c d h k m n r t f')],
+    ['Digits', '123', chars('0 1 2 3 4 5 6 7 8 9 , .')]
   ];
-  const keys = EN ? KEYS_EN : KEYS;
+  const pads = EN ? PADS_EN : PADS_AR;
+  let pad = 0;
+  /* وجه المفتاح صورة بالمحرك نفسه، فتظهر الرموز كما ستُكتب */
+  function face(src) {
+    try { const r = KMath.render(src, { size: 22, color: '#10213f' }); return `<img src="${r.dataUrl}" width="${Math.min(r.w, 74)}" alt="">`; }
+    catch (e) { return `<span>${esc(src)}</span>`; }
+  }
+  function drawPad() {
+    $('cats').innerHTML = pads.map((p, i) => `<button type="button" class="cat" data-cat="${i}" aria-pressed="${i === pad}">${face(p[1])}<small>${p[0]}</small></button>`).join('');
+    $('keys').innerHTML = pads[pad][2].map((k, i) => `<button type="button" data-key="${i}" aria-label="${esc(k[1])}">${face(k[0])}</button>`).join('');
+  }
   function insertKey(tpl) {
     const el = $('eq'), a = el.selectionStart, z = el.selectionEnd;
-    const sel = el.value.slice(a, z);
-    let s = tpl, caret;
-    const at = s.indexOf('□');
-    if (at >= 0) {
-      s = s.slice(0, at) + sel + s.slice(at + 1).replace(/□/g, ' ');
-      caret = a + at + sel.length;
-    } else caret = a + s.length;
+    let sel = el.value.slice(a, z);
+    if (sel === '□') sel = '';
+    let s = tpl, from = null, to = null;
+    if (/^[\^_]/.test(s)) {
+      /* الأس والدليل: المحدَّد هو الأساس، وفي أول السطر نترك خانة له */
+      if (sel) s = sel + s;
+      else if (!el.value.slice(0, a).trim()) s = '□' + s;
+    } else if (sel && s.includes('□')) s = s.replace('□', () => sel);
+    const slot = s.indexOf('□');
+    if (slot >= 0) { from = a + slot; to = from + 1; }
+    else from = to = a + s.length;
     el.value = el.value.slice(0, a) + s + el.value.slice(z);
-    el.focus(); el.setSelectionRange(caret, caret);
+    el.focus(); el.setSelectionRange(from, to);
+    previewEq();
+  }
+  function editKey(kind) {
+    const el = $('eq'), a = el.selectionStart, z = el.selectionEnd, v = el.value;
+    let from = a, to = z;
+    if (kind === 'clear') { el.value = ''; from = to = 0; }
+    else if (kind === 'del') { const s = a === z ? Math.max(0, a - 1) : a; el.value = v.slice(0, s) + v.slice(z); from = to = s; }
+    else if (kind === 'right') from = to = Math.max(0, a - 1); /* النص عربي: اليمين إلى الوراء */
+    else if (kind === 'left') from = to = Math.min(v.length, z + 1);
+    else { let i = v.indexOf('□', z); if (i < 0) i = v.indexOf('□'); if (i >= 0) { from = i; to = i + 1; } else from = to = v.length; }
+    if (EN && (kind === 'right' || kind === 'left')) from = to = kind === 'right' ? Math.min(v.length, z + 1) : Math.max(0, a - 1);
+    el.focus(); el.setSelectionRange(from, to);
     previewEq();
   }
   function renderEq() {
@@ -254,7 +293,16 @@ ${KLessons.skeleton(i.title)}`;
     $('lesson').addEventListener('change', pickLesson);
     $('title').addEventListener('change', titleTyped);
     $('design').addEventListener('change', () => store.set('design', $('design').value));
-    fillLessons(); drawThemes(); drawTemplates();
+    fillLessons(); drawThemes(); drawMotions(); drawTemplates();
+    $('motions').addEventListener('click', e => {
+      const b = e.target.closest('[data-motion]');
+      if (!b) return;
+      const m = KMotion.MOTIONS[state.motion = b.dataset.motion];
+      store.set('motion', state.motion);
+      /* لكل قالب لونه وتصميمه، ويمكن تغييرهما بعده */
+      if (m.theme) { state.theme = m.theme; store.set('theme', m.theme); $('design').value = m.design; store.set('design', m.design); drawThemes(); previewShape(); }
+      drawMotions();
+    });
 
     document.querySelector('nav').addEventListener('click', e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
     $('themes').addEventListener('click', e => {
@@ -317,7 +365,7 @@ ${KLessons.skeleton(i.title)}`;
       const i = info();
       if (!i.title) throw new Error(T('اكتب عنوان الدرس أولًا.'));
       const list = store.get('templates', []).filter(t => !(t.title === i.title && t.grade === i.grade));
-      list.unshift({ title: i.title, grade: i.grade, theme: i.theme, design: i.design, content: $('content').value });
+      list.unshift({ title: i.title, grade: i.grade, theme: i.theme, design: i.design, motion: i.motion, content: $('content').value });
       if (!store.set('templates', list)) throw new Error(T('تعذر الحفظ على هذا الجهاز.'));
       drawTemplates();
       return T('حُفظ القالب على هذا الجهاز.');
@@ -348,8 +396,10 @@ ${KLessons.skeleton(i.title)}`;
       }
     });
 
-    $('keys').innerHTML = keys.map((k, i) => `<button type="button" data-key="${i}">${esc(k[0])}</button>`).join('');
-    $('keys').addEventListener('click', e => { if (e.target.dataset.key !== undefined) insertKey(keys[e.target.dataset.key][1]); });
+    drawPad();
+    $('cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { pad = Number(b.dataset.cat); drawPad(); } });
+    $('keys').addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (b) insertKey(pads[pad][2][b.dataset.key][1]); });
+    document.querySelector('.editkeys').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) editKey(b.dataset.edit); });
     $('eq').addEventListener('input', previewEq);
     $('eqColor').addEventListener('input', previewEq);
     $('formulas').addEventListener('click', e => {
@@ -403,7 +453,7 @@ ${KLessons.skeleton(i.title)}`;
     KTools.mount($('tools'));
     showTab((new URLSearchParams(location.search)).get('tab') || 'lesson');
     drawShapeFields();
-    KMath.ready().then(() => { previewEq(); previewShape(); });
+    KMath.ready().then(() => { drawPad(); previewEq(); previewShape(); });
     KOffice.ready.then(yes => {
       document.body.classList.toggle('web', !yes);
       if (yes) $('install').hidden = true;

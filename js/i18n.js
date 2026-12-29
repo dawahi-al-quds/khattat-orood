@@ -79,6 +79,10 @@
     'اختر الإجابة الصحيحة': 'Choose the correct answer', 'أكمل الفراغ': 'Fill in the blank', 'الإجابة:': 'Answer:', 'صح أم خطأ': 'True or false', '✓ صح': '✓ True', '✗ خطأ': '✗ False',
     'نشاط جماعي': 'Group activity', 'نشاط فردي': 'Individual activity', 'التقويم الختامي': 'Final assessment', 'الواجب البيتي': 'Homework', 'الختام': 'Closing', 'شكرًا لكم': 'Thank you',
     'المدة': 'Time', 'دقائق — انقر لبدء العدّ': 'minutes — click to start', '(تابع)': '(cont.)', 'معادلة:': 'Equation:',
+    /* الموشن والمفاتيح */
+    '٣. قوالب الموشن جرافيك': '3. Motion graphics templates', 'المعاينة هنا تقريبية. الحركة الفعلية تظهر في «عرض الشرائح».': 'This preview is approximate. The real motion plays in Slide Show.', 'الألوان': 'Colors',
+    'انسياب': 'Flow', 'ديناميكي': 'Dynamic', 'هندسي': 'Geometric', 'سينمائي': 'Cinematic', 'سبورة حيّة': 'Live chalkboard', 'مرح': 'Playful', 'بلا حركة': 'No motion',
+    '▶ يمين': '▶ Right', '◀ يسار': '◀ Left', 'الخانة التالية': 'Next box', '⌫ حذف': '⌫ Delete', '🗑 مسح الكل': '🗑 Clear all',
     /* أدوات الصف */
     'مؤقّت النشاط': 'Activity timer', 'د': 'min', 'ابدأ': 'Start', 'إيقاف مؤقت': 'Pause', 'إعادة': 'Reset',
     'عدّاد النقاط': 'Scoreboard', 'إضافة فريق': 'Add team', 'تصفير النقاط': 'Zero scores', 'اختيار طالب عشوائي': 'Random student picker',

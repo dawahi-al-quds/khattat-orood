@@ -115,6 +115,7 @@
       this.pptx.rtlMode = !EN;
       this.pptx.title = opts.title || APP;
       this.pptx.author = APP;
+      this.motion = root.KMotion.MOTIONS[opts.motion] || root.KMotion.MOTIONS.flow;
       this.count = 0;
       this.outline = [];
       this.eqCache = new Map();
@@ -153,20 +154,21 @@
       this.outline.push(title);
       if (this.design === 'band') {
         this.rect(s, 0, 0, PAGE.w, 1.2, t.main);
-        this.rect(s, 0, 1.2, PAGE.w, 0.07, t.accent);
-        this.text(s, title, { x: 0.6, y: 0.15, w: 12.1, h: 0.9, fontSize: 32, bold: true, color: onMain });
+        this.rect(s, 0, 1.2, PAGE.w, 0.07, t.accent, { name: 'in:bar' });
+        this.text(s, title, { x: 0.6, y: 0.15, w: 12.1, h: 0.9, fontSize: 32, bold: true, color: onMain, objectName: 'in:title' });
       } else if (this.design === 'side') {
         this.rect(s, 12.45, 0, 0.89, PAGE.h, t.main);
         this.rect(s, 12.35, 0, 0.1, PAGE.h, t.accent);
-        this.text(s, title, { x: 0.6, y: 0.3, w: 11.4, h: 0.9, fontSize: 32, bold: true, color: t.main });
-        this.rect(s, 8.5, 1.25, 3.4, 0.07, t.accent);
+        this.text(s, title, { x: 0.6, y: 0.3, w: 11.4, h: 0.9, fontSize: 32, bold: true, color: t.main, objectName: 'in:title' });
+        this.rect(s, 8.5, 1.25, 3.4, 0.07, t.accent, { name: 'in:bar' });
       } else {
         s.addShape('rect', { x: 0.2, y: 0.2, w: 12.93, h: 7.1, line: { color: t.main, width: 3 } });
         s.addShape('rect', { x: 0.32, y: 0.32, w: 12.69, h: 6.86, line: { color: t.accent, width: 1 } });
         this.rect(s, 3.9, 0.45, 5.5, 0.9, t.soft, { round: true });
-        this.text(s, title, { x: 4, y: 0.47, w: 5.3, h: 0.86, fontSize: 28, bold: true, color: t.main, align: 'center' });
+        this.text(s, title, { x: 4, y: 0.47, w: 5.3, h: 0.86, fontSize: 28, bold: true, color: t.main, align: 'center', objectName: 'in:title' });
       }
       this.text(s, toAr(this.count), { x: 0.4, y: 6.9, w: 0.8, h: 0.35, fontSize: 12, align: 'left' });
+      root.KMotion.decorate(this, s, 'content');
       return s;
     }
     equation(src) {
@@ -202,7 +204,7 @@
       blocks.forEach(b => {
         const m = this.measure(b, a.w - 0.4, o.size);
         if (!s || y + m.h > a.y + a.h) open();
-        const name = o.click || b.click ? 'anim:' + (++n) : undefined;
+        const name = o.click || b.click ? 'anim:' + (++n) : 'in:body';
         let shown = b;
         if (o.numbered && b.text !== undefined) shown = { text: toAr(++this.num) + '.  ' + b.text };
         this.put(s, shown, m, a.x + 0.2, y, a.w - 0.4, { size: o.size, name, fill: o.fill && !m.img ? this.theme.soft : null });
@@ -227,6 +229,8 @@
       const dark = this.theme.dark;
       const col = c => { const h = c.slice(1, 7).toUpperCase(); return dark && h === '1B2430' ? this.theme.ink : dark && h === 'D5DBE3' ? '3C6353' : h; };
       const fill = c => c ? { color: col(c), transparency: c.length === 9 ? Math.round(100 - parseInt(c.slice(7), 16) / 2.55) : 0 } : { type: 'none' };
+      /* كل عنصر من الرسم يظهر تباعًا */
+      const first = s._slideObjects ? s._slideObjects.length : 0;
       prims.forEach(p => {
         if (p.t === 'line') {
           s.addShape('line', {
@@ -250,12 +254,13 @@
         }
       });
       this.raw = false;
+      (s._slideObjects || []).slice(first).forEach(o => { o.options.objectName = 'in:draw'; });
     }
   }
 
   /* ---------- بناء الدرس ---------- */
   function buildLesson(info, data) {
-    const b = new Builder({ theme: info.theme, design: info.design, title: info.title });
+    const b = new Builder({ theme: info.theme, design: info.design, motion: info.motion, title: info.title });
     const t = b.theme, onMain = t.dark ? '17352B' : 'FFFFFF';
     const diagColor = '#' + (t.dark ? '7FD1AE' : t.main);
     b.num = 0;
@@ -266,11 +271,12 @@
     b.rect(s, 0, 0, PAGE.w, PAGE.h, t.main);
     s.addShape('ellipse', { x: -1.6, y: -1.8, w: 5, h: 5, fill: { color: t.accent, transparency: 35 } });
     s.addShape('ellipse', { x: 10.6, y: 4.9, w: 4.4, h: 4.4, fill: { color: t.accent, transparency: 55 } });
-    b.rect(s, 1.4, 1.35, 10.53, 4.6, t.bg, { round: true });
-    b.text(s, T('الرياضيات — الصف') + ' ' + GRADES[info.grade - 1], { x: 2, y: 1.65, w: 9.33, h: 0.7, fontSize: 24, color: t.accent, align: 'center', bold: true });
-    b.text(s, toAr(info.title), { x: 1.8, y: 2.45, w: 9.73, h: 1.9, fontSize: 48, bold: true, color: t.main, align: 'center' });
+    root.KMotion.decorate(b, s, 'cover');
+    b.rect(s, 1.4, 1.35, 10.53, 4.6, t.bg, { round: true, name: 'in:card' });
+    b.text(s, T('الرياضيات — الصف') + ' ' + GRADES[info.grade - 1], { x: 2, y: 1.65, w: 9.33, h: 0.7, fontSize: 24, color: t.accent, align: 'center', bold: true, objectName: 'in:body' });
+    b.text(s, toAr(info.title), { x: 1.8, y: 2.45, w: 9.73, h: 1.9, fontSize: 48, bold: true, color: t.main, align: 'center', objectName: 'in:title' });
     const meta = [info.teacher && T('المعلم/ة:') + ' ' + info.teacher, info.school && T('المدرسة:') + ' ' + info.school, info.date && T('التاريخ:') + ' ' + toAr(info.date)].filter(Boolean).join('     ');
-    if (meta) b.text(s, meta, { x: 2, y: 4.55, w: 9.33, h: 0.6, fontSize: 18, align: 'center' });
+    if (meta) b.text(s, meta, { x: 2, y: 4.55, w: 9.33, h: 0.6, fontSize: 18, align: 'center', objectName: 'in:body' });
     b.text(s, APP, { x: 2, y: 6.55, w: 9.33, h: 0.45, fontSize: 13, color: onMain, align: 'center' });
 
     /* ٢. الأهداف */
@@ -293,11 +299,11 @@
     const letters = EN ? ['A', 'B', 'C', 'D', 'E', 'F'] : ['أ', 'ب', 'جـ', 'د', 'هـ', 'و'];
     data.mcq.forEach((q, i) => {
       const sl = b.slide(T('اختر الإجابة الصحيحة') + ' (' + toAr(i + 1) + ')');
-      b.text(sl, q.q, { x: a.x, y: a.y, w: a.w, h: 1.2, fontSize: 28, bold: true });
+      b.text(sl, q.q, { x: a.x, y: a.y, w: a.w, h: 1.2, fontSize: 28, bold: true, objectName: 'in:body' });
       const n = q.options.length, step = Math.min(1.05, 4 / Math.max(n, 1));
       q.options.forEach((o, j) => {
         const y = a.y + 1.35 + j * step;
-        b.text(sl, letters[j] + ')   ' + o, { x: a.x + 1, y, w: a.w - 2, h: step - 0.15, fontSize: 24, fill: { color: t.soft }, shape: 'roundRect', rectRadius: 0.1 });
+        b.text(sl, letters[j] + ')   ' + o, { x: a.x + 1, y, w: a.w - 2, h: step - 0.15, fontSize: 24, fill: { color: t.soft }, shape: 'roundRect', rectRadius: 0.1, objectName: 'in:body' });
       });
       if (q.correct >= 0) {
         const y = a.y + 1.35 + q.correct * step;
@@ -312,12 +318,12 @@
     };
     paged(T('أكمل الفراغ'), data.fill, 4, (sl, q, j, k) => {
       const y = a.y + j * 1.3;
-      b.text(sl, toAr(k + 1) + '.  ' + q.q, { x: a.x, y, w: a.w, h: 0.65, fontSize: 24 });
+      b.text(sl, toAr(k + 1) + '.  ' + q.q, { x: a.x, y, w: a.w, h: 0.65, fontSize: 24, objectName: 'in:body' });
       b.text(sl, T('الإجابة:') + ' ' + q.a, { x: a.x + a.w - 5.5, y: y + 0.67, w: 5, h: 0.52, fontSize: 22, bold: true, color: 'FFFFFF', fill: { color: '1E7A46' }, objectName: 'anim:' + (j + 1) });
     });
     paged(T('صح أم خطأ'), data.tf, 5, (sl, q, j, k) => {
       const y = a.y + j * 1.04, yes = /^(صح|صواب|true)/i.test(q.a);
-      b.text(sl, toAr(k + 1) + '.  ' + q.q, { x: a.x + 2.2, y, w: a.w - 2.2, h: 0.85, fontSize: 24, fill: { color: t.soft } });
+      b.text(sl, toAr(k + 1) + '.  ' + q.q, { x: a.x + 2.2, y, w: a.w - 2.2, h: 0.85, fontSize: 24, fill: { color: t.soft }, objectName: 'in:body' });
       b.text(sl, yes ? T('✓ صح') : T('✗ خطأ'), { x: a.x, y, w: 2, h: 0.85, fontSize: 24, bold: true, align: 'center', color: 'FFFFFF', fill: { color: yes ? '1E7A46' : 'B42318' }, objectName: 'anim:' + (j + 1) });
     });
     /* ٧. الأنشطة */
@@ -336,7 +342,7 @@
         sl.addImage({ data: m.img.dataUrl, x: a.x, y, w: m.iw * scale, h: m.ih * scale });
         qx = a.x + 4.7; qw = a.w - 4.7;
       }
-      b.text(sl, toAr(k + 1) + '.  ' + q.q, { x: qx, y, w: qw, h: 0.9, fontSize: 24 });
+      b.text(sl, toAr(k + 1) + '.  ' + q.q, { x: qx, y, w: qw, h: 0.9, fontSize: 24, objectName: 'in:body' });
       if (q.a) b.text(sl, T('الإجابة:') + ' ' + q.a, { x: a.x + a.w - 6, y: y + 0.95, w: 5.5, h: 0.55, fontSize: 22, bold: true, color: 'FFFFFF', fill: { color: '1E7A46' }, objectName: 'anim:' + (j + 1) });
     });
     /* ٩. الواجب */
@@ -345,15 +351,16 @@
     s = b.base();
     b.outline.push(T('الختام'));
     b.rect(s, 0, 0, PAGE.w, PAGE.h, t.main);
-    b.rect(s, 2, 1.8, 9.33, 3.6, t.bg, { round: true });
-    b.text(s, data.closing[0] || T('شكرًا لكم'), { x: 2.3, y: 2.3, w: 8.73, h: 1.8, fontSize: 40, bold: true, color: t.main, align: 'center' });
+    root.KMotion.decorate(b, s, 'cover');
+    b.rect(s, 2, 1.8, 9.33, 3.6, t.bg, { round: true, name: 'in:card' });
+    b.text(s, data.closing[0] || T('شكرًا لكم'), { x: 2.3, y: 2.3, w: 8.73, h: 1.8, fontSize: 40, bold: true, color: t.main, align: 'center', objectName: 'in:title' });
     b.text(s, APP, { x: 2.3, y: 4.4, w: 8.73, h: 0.6, fontSize: 16, color: t.accent, align: 'center' });
     return b;
   }
 
   /* شريحة واحدة: معادلة أو رسم أو وسائط */
   function buildSingle(info, item) {
-    const b = new Builder({ theme: info.theme, design: info.design, title: item.title });
+    const b = new Builder({ theme: info.theme, design: info.design, motion: info.motion, title: item.title });
     const s = b.slide(item.title), a = area(b.design);
     if (item.eq) {
       const r = b.equation(item.eq);
@@ -374,26 +381,6 @@
   }
 
   /* ---------- معالجة XML: الاتجاه والحركات ---------- */
-  function timingXml(groups, timers) {
-    let id = 2;
-    const bld = [];
-    const effect = (spid, kind, dur) => {
-      if (kind === 'appear') {
-        return `<p:par><p:cTn id="${++id}" presetID="1" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${++id}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set></p:childTnLst></p:cTn></p:par>`;
-      }
-      /* خروج بالمسح: الشريط يتناقص خلال المدة */
-      return `<p:par><p:cTn id="${++id}" presetID="22" presetClass="exit" presetSubtype="8" fill="hold" grpId="0" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animEffect transition="out" filter="wipe(left)"><p:cBhvr><p:cTn id="${++id}" dur="${dur}"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:cBhvr></p:animEffect><p:set><p:cBhvr><p:cTn id="${++id}" dur="1" fill="hold"><p:stCondLst><p:cond delay="${dur - 1}"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="hidden"/></p:to></p:set></p:childTnLst></p:cTn></p:par>`;
-    };
-    const clicks = groups.map(g => ({ items: g, kind: 'appear' })).concat(timers.map(t => ({ items: [t], kind: 'timer' })));
-    const pars = clicks.map(c => {
-      const outer = ++id, inner = ++id;
-      const fx = c.items.map(it => { bld.push(it); return effect(it.spid, c.kind, it.dur); }).join('');
-      return `<p:par><p:cTn id="${outer}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${inner}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${fx}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`;
-    }).join('');
-    const list = bld.filter(x => x.isShape).map(x => `<p:bldP spid="${x.spid}" grpId="0" animBg="1"/>`).join('');
-    return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${pars}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>${list ? '<p:bldLst>' + list + '</p:bldLst>' : ''}</p:timing>`;
-  }
-
   async function finalize(builder, asTemplate) {
     const buf = await builder.pptx.write({ outputType: 'arraybuffer' });
     const zip = await root.JSZip.loadAsync(buf);
@@ -408,23 +395,7 @@
       xml = xml.replace(/<p:cNvPr id="\d+"/g, () => `<p:cNvPr id="${uid++}"`);
       const rels = await zip.file(name.replace('slides/', 'slides/_rels/') + '.rels').async('string');
       if (/relationships\/audio"/.test(rels)) xml = xml.replace(/<a:videoFile /g, '<a:audioFile ');
-      const groups = new Map(), timers = [];
-      const re = /<p:cNvPr id="(\d+)" name="(anim|timer):(\d+)"/g;
-      let m;
-      while ((m = re.exec(xml))) {
-        const before = xml.slice(0, m.index);
-        const isShape = before.lastIndexOf('<p:sp>') > before.lastIndexOf('<p:pic>');
-        if (m[2] === 'timer') timers.push({ spid: m[1], isShape, dur: Number(m[3]) * 1000 });
-        else {
-          const k = Number(m[3]);
-          if (!groups.has(k)) groups.set(k, []);
-          groups.get(k).push({ spid: m[1], isShape });
-        }
-      }
-      if (groups.size || timers.length) {
-        const ordered = [...groups.keys()].sort((x, y) => x - y).map(k => groups.get(k));
-        xml = xml.replace('</p:sld>', timingXml(ordered, timers) + '</p:sld>');
-      }
+      xml = root.KMotion.apply(xml, builder.motion);
       zip.file(name, xml);
     }
     /* pptxgenjs يسجّل أنواع محتوى لشرائح رئيسية غير موجودة في الحزمة */
